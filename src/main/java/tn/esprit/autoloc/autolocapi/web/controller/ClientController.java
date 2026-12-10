@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
 import tn.esprit.autoloc.autolocapi.dto.ClientDTO;
+import tn.esprit.autoloc.autolocapi.dto.ClientReservationsDTO;
 import tn.esprit.autoloc.autolocapi.service.IClientService;
 
 @RestController
@@ -122,5 +123,11 @@ public class ClientController {
             @PathVariable Long id
     ) {
         clientService.deleteById(id);
+    }
+
+    @Operation(summary = "Lister les cinq clients ayant le plus de réservations")
+    @GetMapping("/top-reservations")
+    public List<ClientReservationsDTO> findTopClientsParReservations() {
+        return clientService.findTopClientsParReservations();
     }
 }

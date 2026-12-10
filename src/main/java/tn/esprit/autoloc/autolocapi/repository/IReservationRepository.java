@@ -13,6 +13,9 @@ import jakarta.persistence.LockModeType;
 
 public interface IReservationRepository extends JpaRepository<Reservation, Long> {
 
+    List<Reservation> findByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+            Long idClient, Long idVehicule, LocalDate dateDebut, LocalDate dateFin);
+
     @Query(value = "SELECT * FROM reservation WHERE date_debut = :dateDebut AND date_fin = :dateFin LIMIT 2 FOR UPDATE", nativeQuery = true)
     List<Reservation> findTop2ByDateDebutAndDateFin(LocalDate dateDebut, LocalDate dateFin);
 

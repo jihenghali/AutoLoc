@@ -8,11 +8,13 @@ import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
 import tn.esprit.autoloc.autolocapi.repository.IMaintenanceRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import tn.esprit.autoloc.autolocapi.domain.CategorieVehicule;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.dto.VehiculeDTO;
 import tn.esprit.autoloc.autolocapi.mapper.VehiculeMapper;
@@ -157,5 +159,21 @@ public class VehiculeServiceImpl implements IVehiculeService {
                 "la description de la maintenance");
         maintenance.setVehicule(vehicule);
         return vehiculeMapper.toDTO(vehicule);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findDisponibles(String ville, CategorieVehicule categorie,
+                                            LocalDate dateDebut, LocalDate dateFin) {
+        if (ville == null || ville.isBlank()) {
+            throw new IllegalArgumentException("La ville est obligatoire");
+        }
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin ne peut pas être antérieure à la date de début");
+        }
+
+        return vehiculeRepository.findDisponibles(ville.trim(), categorie, dateDebut, dateFin).stream()
+                .map(vehiculeMapper::toDTO)
+                .toList();
     }
 }

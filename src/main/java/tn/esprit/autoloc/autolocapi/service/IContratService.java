@@ -13,10 +13,13 @@ public interface IContratService {
     ContratDTO findById(Long id);
 
     List<ContratDTO> findAll();
+    List<ContratDTO> findByClient(String nom, String prenom);
 
     ContratDTO update(Long id, ContratDTO contrat);
 
     void deleteById(Long id);
 
     ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin);
+
+    List<ContratDTO> findArrivantAEcheance(int heures);
 }

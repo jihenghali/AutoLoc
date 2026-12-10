@@ -3,9 +3,11 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import tn.esprit.autoloc.autolocapi.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.autolocapi.dto.ReservationWithContratRequestDTO;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -34,6 +36,15 @@ public class ReservationController {
     @GetMapping
     public List<ReservationDTO> findAll() {
         return reservationService.findAll();
+    }
+
+    @GetMapping("/par-client-et-vehicule")
+    public List<ReservationDTO> findByClientEtVehicule(
+            @RequestParam Long idClient,
+            @RequestParam Long idVehicule,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return reservationService.findByClientEtVehicule(idClient, idVehicule, dateDebut, dateFin);
     }
 
     @PutMapping("/{id}")

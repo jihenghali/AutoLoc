@@ -1,9 +1,12 @@
 
 package tn.esprit.autoloc.autolocapi.service.impl;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 import static tn.esprit.autoloc.autolocapi.service.RechercheAffectation.resultatUnique;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import tn.esprit.autoloc.autolocapi.domain.Reservation;
 import tn.esprit.autoloc.autolocapi.repository.IReservationRepository;
 import tn.esprit.autoloc.autolocapi.exception.AffectationConflictException;
@@ -25,10 +28,15 @@ import tn.esprit.autoloc.autolocapi.service.IContratService;
 @RequiredArgsConstructor
 public class ContratServiceImpl implements IContratService {
 
+    private static final LocalDate DATE_MAX_MYSQL = LocalDate.of(9999, 12, 31);
+
     private final IContratRepository contratRepository;
     private final ContratMapper contratMapper;
 
     private final IReservationRepository reservationRepository;
+
+    @Value("${autoloc.scheduler.zone:Africa/Tunis}")
+    private String zone;
 
     @Override
     public ContratDTO create(ContratDTO dto) {
@@ -60,6 +68,19 @@ public class ContratServiceImpl implements IContratService {
     public List<ContratDTO> findAll() {
 
         return contratRepository.findAll().stream()
+                .map(contratMapper::toDTO)
+                .toList();
+    }
+
+    @Override
+    public List<ContratDTO> findByClient(String nom, String prenom) {
+        if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()) {
+            throw new IllegalArgumentException("Le nom et le prénom sont obligatoires");
+        }
+
+        return contratRepository.findByReservation_Client_NomIgnoreCaseAndReservation_Client_PrenomIgnoreCase(
+                        nom.trim(), prenom.trim())
+                .stream()
                 .map(contratMapper::toDTO)
                 .toList();
     }
@@ -123,5 +144,33 @@ public class ContratServiceImpl implements IContratService {
             contrat.setReservation(reservation);
         }
         return contratMapper.toDTO(contrat);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findArrivantAEcheance(int heures) {
+        if (heures <= 0) {
+            throw new IllegalArgumentException("Le nombre d'heures doit être strictement positif");
+        }
+
+        ZoneId fuseau = ZoneId.of(zone);
+        ZonedDateTime maintenant = ZonedDateTime.now(fuseau);
+        LocalDate debut = maintenant.toLocalDate();
+        LocalDate fin = maintenant.plusHours(heures).toLocalDate().minusDays(1);
+
+        // La date de fin est incluse. L'échéance tombe au début du jour suivant.
+        if (maintenant.isEqual(debut.atStartOfDay(fuseau))) {
+            debut = debut.minusDays(1);
+        }
+        if (fin.isBefore(debut)) {
+            return List.of();
+        }
+        if (fin.isAfter(DATE_MAX_MYSQL)) {
+            fin = DATE_MAX_MYSQL;
+        }
+
+        return contratRepository.findArrivantAEcheance(debut, fin).stream()
+                .map(contratMapper::toDTO)
+                .toList();
     }
 }

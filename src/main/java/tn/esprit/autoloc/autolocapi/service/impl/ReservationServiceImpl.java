@@ -13,6 +13,7 @@ import tn.esprit.autoloc.autolocapi.repository.IClientRepository;
 import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -63,6 +64,21 @@ public class ReservationServiceImpl implements IReservationService {
     @Override
     public List<ReservationDTO> findAll() {
         return reservationRepository.findAll().stream()
+                .map(reservationMapper::toDTO)
+                .toList();
+    }
+
+    @Override
+    public List<ReservationDTO> findByClientEtVehicule(Long idClient, Long idVehicule,
+                                                       LocalDate dateDebut, LocalDate dateFin) {
+        if (dateDebut == null || dateFin == null || dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException(
+                    "Les dates sont obligatoires et la date de fin doit être égale ou postérieure à la date de début");
+        }
+
+        return reservationRepository.findByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        idClient, idVehicule, dateDebut, dateFin)
+                .stream()
                 .map(reservationMapper::toDTO)
                 .toList();
     }

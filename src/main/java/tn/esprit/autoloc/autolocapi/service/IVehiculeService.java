@@ -2,7 +2,9 @@ package tn.esprit.autoloc.autolocapi.service;
 
 
 
+import java.time.LocalDate;
 import java.util.List;
+import tn.esprit.autoloc.autolocapi.domain.CategorieVehicule;
 import tn.esprit.autoloc.autolocapi.dto.VehiculeDTO;
 
 public interface IVehiculeService {
@@ -20,4 +22,7 @@ public interface IVehiculeService {
     VehiculeDTO affecterVehiculeAEquipement(Long idVehicule, Long idEquipement);
 
     VehiculeDTO affecterMaintenanceAvehicule(String description, String immatriculation);
+
+    List<VehiculeDTO> findDisponibles(String ville, CategorieVehicule categorie,
+                                      LocalDate dateDebut, LocalDate dateFin);
 }

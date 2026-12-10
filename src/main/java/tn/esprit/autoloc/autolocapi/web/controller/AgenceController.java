@@ -2,6 +2,7 @@
 package tn.esprit.autoloc.autolocapi.web.controller;
 
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
 import tn.esprit.autoloc.autolocapi.dto.AgenceDTO;
+import tn.esprit.autoloc.autolocapi.dto.ChiffreAffairesAgenceDTO;
 import tn.esprit.autoloc.autolocapi.service.IAgenceService;
 
 @RestController
@@ -87,6 +89,12 @@ public class AgenceController {
         return agenceService.findAll();
     }
 
+    @Operation(summary = "Lister les agences par montant de contrat")
+    @GetMapping("/par-montant-contrat")
+    public List<AgenceDTO> findByMontantContrat(@RequestParam BigDecimal montantMin) {
+        return agenceService.findByMontantContrat(montantMin);
+    }
+
     // 4. UPDATE - Modifier une agence
     @Operation(
             summary = "Modifier une agence",
@@ -137,5 +145,14 @@ public class AgenceController {
             @PathVariable Long id
     ) {
         agenceService.deleteById(id);
+    }
+
+    @Operation(
+            summary = "Consulter le chiffre d'affaires par agence",
+            description = "Additionne les montants des contrats des véhicules de chaque agence. Une agence sans contrat affiche zéro."
+    )
+    @GetMapping("/chiffre-affaires")
+    public List<ChiffreAffairesAgenceDTO> findChiffreAffairesParAgence() {
+        return agenceService.findChiffreAffairesParAgence();
     }
 }
